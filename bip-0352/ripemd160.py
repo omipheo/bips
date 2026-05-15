@@ -4,6 +4,7 @@
 """Test-only pure Python RIPEMD160 implementation."""
 
 import unittest
+from typing import Tuple
 
 # Message schedule indexes for the left path.
 ML = [
@@ -48,7 +49,7 @@ KL = [0, 0x5a827999, 0x6ed9eba1, 0x8f1bbcdc, 0xa953fd4e]
 KR = [0x50a28be6, 0x5c4dd124, 0x6d703ef3, 0x7a6d76e9, 0]
 
 
-def fi(x, y, z, i):
+def fi(x: int, y: int, z: int, i: int) -> int:
     """The f1, f2, f3, f4, and f5 functions from the specification."""
     if i == 0:
         return x ^ y ^ z
@@ -64,12 +65,12 @@ def fi(x, y, z, i):
         assert False
 
 
-def rol(x, i):
+def rol(x: int, i: int) -> int:
     """Rotate the bottom 32 bits of x left by i bits."""
     return ((x << i) | ((x & 0xffffffff) >> (32 - i))) & 0xffffffff
 
 
-def compress(h0, h1, h2, h3, h4, block):
+def compress(h0: int, h1: int, h2: int, h3: int, h4: int, block: bytes) -> Tuple[int, int, int, int, int]:
     """Compress state (h0, h1, h2, h3, h4) with block."""
     # Left path variables.
     al, bl, cl, dl, el = h0, h1, h2, h3, h4
@@ -92,7 +93,7 @@ def compress(h0, h1, h2, h3, h4, block):
     return h1 + cl + dr, h2 + dl + er, h3 + el + ar, h4 + al + br, h0 + bl + cr
 
 
-def ripemd160(data):
+def ripemd160(data: bytes) -> bytes:
     """Compute the RIPEMD-160 hash of data."""
     # Initialize state.
     state = (0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0)
@@ -110,7 +111,7 @@ def ripemd160(data):
 
 
 class TestFrameworkKey(unittest.TestCase):
-    def test_ripemd160(self):
+    def test_ripemd160(self) -> None:
         """RIPEMD-160 test vectors."""
         # See https://homes.esat.kuleuven.be/~bosselae/ripemd160.html
         for msg, hexout in [
